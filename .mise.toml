@@ -20,12 +20,12 @@ lockfile = true
 # its PR diff like any other. `mise up` still works for a manual refresh.
 [tools]
 python = "3.15.2"
-uv = "0.13.8"
+uv = "0.13.9"
 # Used by `mise run audit`; must match `version:` in the workflow's
 # zizmor job. Renovate bumps both with the same 7-day wait (the preset
 # looks the input up on zizmor's GitHub releases), so they land in the
 # same PR.
-zizmor = "1.32.0"
+zizmor = "1.33.1"
 # Used by `mise run lint`. actionlint shells out to shellcheck for the
 # `run:` blocks in workflows, and silently skips that half if shellcheck
 # is missing, so it is pinned here too rather than left to the host.
