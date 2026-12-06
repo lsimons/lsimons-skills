@@ -263,7 +263,9 @@ See [`SECURITY.md`](./SECURITY.md).
   (`--cov-fail-under=80` in `pyproject.toml`, enforced by `mise run test`).
 - `ruff` for linting and formatting; do not hand-format around it. It is
   configured to skip `skills/` and `disabled/`, which are vendored
-  upstream content — do not reformat other people's skills.
+  upstream content — do not reformat other people's skills. The enabled
+  rule families (and why `S603`/`S607` are ignored) are documented above
+  `select` in `pyproject.toml`.
 - Do not silence a check without a written justification on the same
   line — a bare `# noqa` or `# type: ignore` is not acceptable, a
   narrow `# type: ignore[reportUnknownMemberType]  # <lib> ships no

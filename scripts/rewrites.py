@@ -24,7 +24,7 @@ directory:
 
 import tomllib
 from pathlib import Path
-from typing import Any, NamedTuple, cast
+from typing import NamedTuple, cast
 
 from scripts.paths import REWRITES_FILE
 
@@ -65,12 +65,12 @@ def load_rewrites(path: Path = REWRITES_FILE) -> RewriteRules:
             raise ValueError(f"{where}: expected a table of '<relative path>' = [[old, new], ...]")
         rules[skill] = {
             relative_path: _parse_pairs(pairs, f"{where} {relative_path!r}")
-            for relative_path, pairs in files.items()  # pyright: ignore[reportUnknownVariableType]
+            for relative_path, pairs in cast(dict[str, object], files).items()
         }
     return rules
 
 
-def _parse_pairs(pairs: Any, where: str) -> list[tuple[str, str]]:
+def _parse_pairs(pairs: object, where: str) -> list[tuple[str, str]]:
     """Validate one file's list of `[old, new]` pairs."""
     if not isinstance(pairs, list):
         raise ValueError(f"{where}: expected a list of [old, new] pairs")

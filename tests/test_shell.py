@@ -42,8 +42,8 @@ def test_run_executes_and_returns_status(monkeypatch: pytest.MonkeyPatch) -> Non
     fake = FakeRun(returncode=3)
     monkeypatch.setattr(subprocess, "run", fake)
 
-    assert shell.run(["echo", "hi"], cwd=Path("/tmp")) == 3
-    assert fake.calls == [(["echo", "hi"], {"check": False, "cwd": Path("/tmp")})]
+    assert shell.run(["echo", "hi"], cwd=Path("/some/dir")) == 3
+    assert fake.calls == [(["echo", "hi"], {"check": False, "cwd": Path("/some/dir")})]
 
 
 def test_run_skips_execution_in_dry_run(
