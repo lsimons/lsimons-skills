@@ -126,7 +126,7 @@ copyright = "Copyright (c) 2023-2026 Denis Davydkov"
 skills = ["likec4-dsl"]
 
 [source.enabled]
-likec4-dsl = true
+likec4-dsl = false
 
 # Fork of Addy Osmani's agent-skills collection (https://skills.addy.ie),
 # cleaned up with an added skill based on his slash commands.
