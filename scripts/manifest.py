@@ -17,7 +17,7 @@ here, so it is declared in the manifest rather than patched after the fact.
 
 import tomllib
 from pathlib import Path
-from typing import Any, NamedTuple, cast
+from typing import NamedTuple, cast
 
 from scripts.frontmatter import FieldValue
 from scripts.paths import UPSTREAM_MANIFEST
@@ -101,7 +101,7 @@ def local_name_for(upstream_name: str, prefix: str) -> str:
     return f"{prefix}{upstream_name}"
 
 
-def _require(table: dict[str, object], key: str, kind: type, where: str) -> Any:
+def _require[T](table: dict[str, object], key: str, kind: type[T], where: str) -> T:
     """Return `table[key]`, raising a located error if it is missing or mistyped."""
     if key not in table:
         raise ValueError(f"{where}: missing required key '{key}'")
@@ -128,6 +128,14 @@ def _parse_frontmatter(fields: object, where: str) -> tuple[tuple[str, FieldValu
     return tuple(parsed)
 
 
+def _optional_table(table: dict[str, object], key: str, where: str) -> dict[str, object]:
+    """Return `table[key]` as a dict, or an empty one if absent."""
+    raw = table.get(key, {})
+    if not isinstance(raw, dict):
+        raise ValueError(f"{where}: '{key}' must be a table")
+    return cast(dict[str, object], raw)
+
+
 def _parse_source(table: dict[str, object], index: int) -> Source:
     """Build one `Source` from a `[[source]]` table."""
     where = f"[[source]] #{index + 1}"
@@ -138,20 +146,9 @@ def _parse_source(table: dict[str, object], index: int) -> Source:
     if not isinstance(prefix, str):
         raise ValueError(f"{where}: 'prefix' must be a string")
 
-    raw_renames = table.get("rename", {})
-    if not isinstance(raw_renames, dict):
-        raise ValueError(f"{where}: 'rename' must be a table")
-    renames = cast(dict[str, object], raw_renames)
-
-    raw_frontmatter = table.get("frontmatter", {})
-    if not isinstance(raw_frontmatter, dict):
-        raise ValueError(f"{where}: 'frontmatter' must be a table")
-    frontmatter = cast(dict[str, object], raw_frontmatter)
-
-    raw_enabled = table.get("enabled", {})
-    if not isinstance(raw_enabled, dict):
-        raise ValueError(f"{where}: 'enabled' must be a table")
-    enabled = cast(dict[str, object], raw_enabled)
+    renames = _optional_table(table, "rename", where)
+    frontmatter = _optional_table(table, "frontmatter", where)
+    enabled = _optional_table(table, "enabled", where)
     for skill, value in enabled.items():
         if not isinstance(value, bool):
             raise ValueError(f"{where}: enabled['{skill}'] must be a boolean, got {value!r}")
@@ -197,14 +194,8 @@ def _parse_source(table: dict[str, object], index: int) -> Source:
     )
 
 
-def load_manifest(path: Path = UPSTREAM_MANIFEST) -> Manifest:
-    """Read and validate the manifest.
-
-    Raises ValueError, naming the offending source, on a malformed entry or
-    on two declarations claiming the same directory under `skills/`.
-    """
-    data = tomllib.loads(path.read_text())
-
+def _parse_local(data: dict[str, object], path: Path) -> list[LocalSkill]:
+    """Validate the `local` and `local-enabled` keys."""
     raw_local = data.get("local", [])
     if not isinstance(raw_local, list):
         raise ValueError(f"{path}: 'local' must be a list of strings")
@@ -225,7 +216,18 @@ def load_manifest(path: Path = UPSTREAM_MANIFEST) -> Manifest:
     if unknown:
         raise ValueError(f"{path}: 'local-enabled' for skills not listed in 'local': {unknown}")
 
-    local_skills = [LocalSkill(name, bool(local_enabled.get(name, False))) for name in local_names]
+    return [LocalSkill(name, bool(local_enabled.get(name, False))) for name in local_names]
+
+
+def load_manifest(path: Path = UPSTREAM_MANIFEST) -> Manifest:
+    """Read and validate the manifest.
+
+    Raises ValueError, naming the offending source, on a malformed entry or
+    on two declarations claiming the same directory under `skills/`.
+    """
+    data = tomllib.loads(path.read_text())
+
+    local_skills = _parse_local(data, path)
 
     raw_sources = data.get("source", [])
     if not isinstance(raw_sources, list):
