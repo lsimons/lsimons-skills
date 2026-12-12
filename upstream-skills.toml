@@ -276,3 +276,16 @@ skills = [
 
 [source.enabled]
 sbp-dependency-audit = true
+
+# Cloudflare's multi-phase security audit: whole-codebase audit, per-change
+# review against it, and an isolated-agent deep dive. It asks before it starts
+# agents or reaches the network.
+[[source]]
+repository = "https://github.com/cloudflare/security-audit-skill"
+prefix = "cf-"
+license = "MIT"
+copyright = "Copyright (c) 2025-2026 Cloudflare, Inc."
+skills = ["security-audit"]
+
+[source.enabled]
+security-audit = true

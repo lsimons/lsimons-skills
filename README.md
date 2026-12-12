@@ -154,6 +154,7 @@ them.
 | `s-*` | [lsimons/superpowers](https://github.com/lsimons/superpowers) | Copyright (c) 2025 Jesse Vincent |
 | `memex-*` | [nicosuave/memex](https://github.com/nicosuave/memex) | Copyright (c) 2026 Nico Ritschel |
 | `likec4-*` | [likec4/likec4](https://github.com/likec4/likec4) | Copyright (c) 2023-2026 Denis Davydkov |
+| `cf-*` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Copyright (c) 2025-2026 Cloudflare, Inc. |
 | `vercel-find-skills`, `vercel-web-design-guidelines` | [vercel-labs](https://github.com/vercel-labs) | Copyright (c) 2026 Vercel, Inc. |
 | `claude-history` | hand-maintained here | Copyright (c) 2024 Raine |
 | `python-knowledge-patch` | hand-maintained here | Copyright (c) 2026 Nevaberry |
