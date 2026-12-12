@@ -160,6 +160,12 @@ them.
 | every other skill declared under `local` in `upstream-skills.toml` | hand-maintained here | Copyright (c) 2026 Leo Simons |
 
 
+**License not stated:**
+
+| Skills | Upstream | Copyright |
+| --- | --- | --- |
+| `rex` | stub written by `rex skill setup`, from the [Rex](https://www.superlogical.com/rex) CLI | Superlogical |
+
 Upstream copyright holders are collected in [LICENSE](./LICENSE).
 
 ### Not vendored
