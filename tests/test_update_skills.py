@@ -675,3 +675,49 @@ def test_report_references_flags_an_ambiguous_name(capsys: pytest.CaptureFixture
     update_skills.report_references(found)
 
     assert "ao-tdd | s-tdd AMBIGUOUS" in capsys.readouterr().out
+
+
+def test_fetch_skill_refuses_a_skill_containing_a_symlink(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A symlink would be followed by the rewrite steps and committed as-is."""
+    skills_dir = tmp_path / "skills"
+    existing = skills_dir / ENTRY.local_name
+    existing.mkdir(parents=True)
+    (existing / "SKILL.md").write_text("previous\n")
+    monkeypatch.setattr(update_skills, "SKILLS_DIR", skills_dir)
+    stub_commands(monkeypatch, present=True)
+    monkeypatch.setattr(update_skills, "run", FakeRun())
+    staging = stage(tmp_path, ENTRY)
+    staged = staging / ".claude" / "skills" / ENTRY.upstream_name
+    (staged / "notes").mkdir()
+    (staged / "notes" / "link.md").symlink_to(tmp_path / "elsewhere.md")
+
+    assert not update_skills.fetch_skill(ENTRY, staging, NO_RULES)
+    assert "notes/link.md" in capsys.readouterr().err
+    assert (existing / "SKILL.md").read_text() == "previous\n"
+
+
+def test_fetch_skill_refuses_a_symlinked_skill_directory(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    skills_dir = tmp_path / "skills"
+    skills_dir.mkdir()
+    monkeypatch.setattr(update_skills, "SKILLS_DIR", skills_dir)
+    stub_commands(monkeypatch, present=True)
+    monkeypatch.setattr(update_skills, "run", FakeRun())
+    real = tmp_path / "real"
+    real.mkdir()
+    (real / "SKILL.md").write_text("fetched\n")
+    staging = tmp_path / "staging"
+    (staging / ".claude" / "skills").mkdir(parents=True)
+    (staging / ".claude" / "skills" / ENTRY.upstream_name).symlink_to(real)
+
+    assert not update_skills.fetch_skill(ENTRY, staging, NO_RULES)
+    assert not (skills_dir / ENTRY.local_name).exists()
+
+
+def test_unsafe_entries_accepts_plain_files_and_directories(tmp_path: Path) -> None:
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "file.md").write_text("ok\n")
+    assert update_skills.unsafe_entries(tmp_path) == []

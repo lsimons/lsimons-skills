@@ -107,13 +107,30 @@ def _skill_root(path: Path) -> Path:
 
 
 def _resolve_targets(skill_root: Path, target: str) -> list[Path]:
-    """The templates a block's target names: one file, or every template in a directory."""
+    """The templates a block's target names: one file, or every template in a directory.
+
+    The target comes from skill prose, which for a vendored skill is
+    upstream-controlled. Every path is confined to the skill's own directory
+    — after resolving `..` and symlinks — so a marker cannot read files from
+    elsewhere on disk into a CI log or, with `--apply`, into committed prose.
+    """
     resolved = skill_root / target
     if target.endswith("/"):
-        return sorted(p for p in resolved.iterdir() if p.suffix in TEMPLATE_SUFFIXES)
-    if not resolved.is_file():
+        _require_inside(skill_root, resolved, target)
+        templates = sorted(p for p in resolved.iterdir() if p.suffix in TEMPLATE_SUFFIXES)
+    else:
+        templates = [resolved]
+    for template in templates:
+        _require_inside(skill_root, template, target)
+    if not target.endswith("/") and not resolved.is_file():
         raise ValueError(f"{skill_root.name}: no such template: {target}")
-    return [resolved]
+    return templates
+
+
+def _require_inside(skill_root: Path, path: Path, target: str) -> None:
+    """Raise unless `path`, fully resolved, lies within `skill_root`."""
+    if not path.resolve().is_relative_to(skill_root.resolve()):
+        raise ValueError(f"{skill_root.name}: template target escapes the skill: {target}")
 
 
 def render_body(skill_root: Path, target: str, ignores: dict[str, tuple[str, ...]]) -> str:

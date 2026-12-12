@@ -208,7 +208,8 @@ research". That triage is the agent's job.
    replayed against freshly fetched upstream text, so this is the only way to
    check them — do not apply rules to an already-rewritten working copy.
 6. Update the licensing table in `README.md` and, for MIT sources, `LICENSE`.
-7. `mise run ci`, then commit `skills/`, both TOML files, and the docs
+7. Review the fetched diff as untrusted input (see "Supply chain" below),
+   `mise run ci`, then commit `skills/`, both TOML files, and the docs
    together.
 
 ### Licensing
@@ -296,6 +297,14 @@ See [`SECURITY.md`](./SECURITY.md).
 - The `zizmor` version in `.mise.toml` and the `version:` in the
   workflow's zizmor job must match. Renovate bumps each side, not
   necessarily in the same PR, so check the pair when reviewing.
+- Upstream skills are fetched from the tip of each source's default
+  branch, not a pinned commit. That is an accepted risk, and the control
+  is reading the fetch: before committing a `skills-update`, review the
+  whole `skills/` and `disabled/` diff as untrusted third-party input —
+  new or changed scripts, and prose that tells an agent to run commands,
+  fetch URLs, or read credentials. A diff too large to read is a reason
+  to fetch fewer sources at a time, not to skip the review. The fetcher
+  refuses any skill containing a symlink or special file.
 - Vendoring skills makes their licensing this repository's problem —
   see "Licensing" above.
 

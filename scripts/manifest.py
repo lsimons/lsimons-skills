@@ -15,6 +15,7 @@ exposed here is a vendoring decision of the same kind as what it is called
 here, so it is declared in the manifest rather than patched after the fact.
 """
 
+import re
 import tomllib
 from pathlib import Path
 from typing import NamedTuple, cast
@@ -24,6 +25,13 @@ from scripts.paths import UPSTREAM_MANIFEST
 
 # The fetcher owns `name:`, deriving it from the skill's local name.
 FRONTMATTER_RESERVED = frozenset({"name"})
+
+# Every skill name becomes a path component — `skills/<name>`, which the
+# fetcher `rmtree`s and replaces — and the upstream name is also passed to the
+# skills CLI as an argument. A name with a `/`, `..` or leading `-` would
+# escape the tree or read as a flag, so names are held to the shape every
+# skill here already has.
+SKILL_NAME_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
 
 
 class SkillEntry(NamedTuple):
@@ -101,6 +109,15 @@ def local_name_for(upstream_name: str, prefix: str) -> str:
     return f"{prefix}{upstream_name}"
 
 
+def _check_name(name: str, where: str) -> None:
+    """Raise a located error unless `name` is safe to use as a skill directory."""
+    if not SKILL_NAME_RE.fullmatch(name):
+        raise ValueError(
+            f"{where}: skill name {name!r} must be lowercase letters, digits and '-', "
+            f"not starting with '-'"
+        )
+
+
 def _require[T](table: dict[str, object], key: str, kind: type[T], where: str) -> T:
     """Return `table[key]`, raising a located error if it is missing or mistyped."""
     if key not in table:
@@ -162,12 +179,15 @@ def _parse_source(table: dict[str, object], index: int) -> Source:
         override = renames.get(skill)
         if override is not None and not isinstance(override, str):
             raise ValueError(f"{where}: rename of '{skill}' must be a string")
+        local_name = override or local_name_for(skill, prefix)
+        _check_name(skill, where)
+        _check_name(local_name, where)
         names.append(skill)
         entries.append(
             SkillEntry(
                 repository,
                 skill,
-                override or local_name_for(skill, prefix),
+                local_name,
                 _parse_frontmatter(frontmatter.get(skill), f"{where}: frontmatter of '{skill}'"),
                 bool(enabled.get(skill, False)),
             )
@@ -203,6 +223,7 @@ def _parse_local(data: dict[str, object], path: Path) -> list[LocalSkill]:
     for name in cast(list[object], raw_local):
         if not isinstance(name, str):
             raise ValueError(f"{path}: 'local' must be a list of strings")
+        _check_name(name, f"{path}: 'local'")
         local_names.append(name)
 
     raw_local_enabled = data.get("local-enabled", {})

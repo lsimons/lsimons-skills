@@ -162,6 +162,23 @@ def override_frontmatter(skill_md: Path, entry: SkillEntry) -> bool:
     return True
 
 
+def unsafe_entries(root: Path) -> list[Path]:
+    """Return everything under `root` (and `root` itself) that is not a plain file or directory.
+
+    A fetched skill is upstream-controlled. A symlink in it would be
+    followed by the frontmatter and rewrite steps — writing outside this
+    repository — and would be committed and installed into agents' skill
+    directories pointing wherever upstream chose. Neither is ever needed
+    for a skill, so anything but regular files and directories is refused.
+    `rglob` does not descend into symlinked directories, so the walk itself
+    cannot be led outside `root`.
+    """
+    candidates = [root, *root.rglob("*")]
+    return sorted(
+        path for path in candidates if path.is_symlink() or not (path.is_file() or path.is_dir())
+    )
+
+
 def fetch_skill(entry: SkillEntry, staging: Path, rules: RewriteRules) -> bool:
     """Fetch one skill into `staging`, then install it under its local name."""
     status = run(
@@ -185,6 +202,13 @@ def fetch_skill(entry: SkillEntry, staging: Path, rules: RewriteRules) -> bool:
     fetched = staging / ".claude" / "skills" / entry.upstream_name
     if not fetched.is_dir():
         error(f"skills CLI did not produce {fetched}")
+        return False
+
+    unsafe = unsafe_entries(fetched)
+    if unsafe:
+        error(f"Refusing '{entry.upstream_name}': it contains symlinks or special files")
+        for path in unsafe:
+            error(f"  {path.relative_to(staging)}")
         return False
 
     destination = skill_dir(entry.local_name, enabled=entry.enabled)

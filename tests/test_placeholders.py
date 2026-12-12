@@ -155,3 +155,26 @@ def test_committed_blocks_match_the_committed_templates() -> None:
     """The real tree: drift here is what CI must catch."""
     assert stale_ignores(load_ignores()) == []
     assert sync_blocks(apply=False) == []
+
+
+@pytest.mark.parametrize("target", ["../other/secret.md", "../other/", "/etc/hosts"])
+def test_rejects_a_target_outside_the_skill(skills: Path, target: str) -> None:
+    make_skill(skills, "s", "<a>\n")
+    outside = skills / "other" / "secret.md"
+    outside.parent.mkdir()
+    _ = outside.write_text("<secret>\n")
+    with pytest.raises(ValueError, match="escapes the skill"):
+        _ = render_body(skills / "s", target, {})
+
+
+def test_rejects_a_symlinked_template_pointing_outside_the_skill(
+    skills: Path, tmp_path: Path
+) -> None:
+    make_skill(skills, "s", "<a>\n")
+    secret = tmp_path / "secret.md"
+    _ = secret.write_text("<secret>\n")
+    (skills / "s/assets/link.md").symlink_to(secret)
+    with pytest.raises(ValueError, match="escapes the skill"):
+        _ = render_body(skills / "s", "assets/", {})
+    with pytest.raises(ValueError, match="escapes the skill"):
+        _ = render_body(skills / "s", "assets/link.md", {})

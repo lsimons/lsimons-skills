@@ -145,6 +145,30 @@ def test_rejects_malformed_manifests(tmp_path: Path, content: str, match: str) -
         load_manifest(write_manifest(tmp_path, content))
 
 
+@pytest.mark.parametrize(
+    ("content", "match"),
+    [
+        (MINIMAL_SOURCE.replace('"first"', '"../escape"'), "'../escape' must be lowercase"),
+        (MINIMAL_SOURCE.replace('"first"', '"-flag"'), "'-flag' must be lowercase"),
+        (MINIMAL_SOURCE.replace('"first"', '"Upper"'), "'Upper' must be lowercase"),
+        (
+            MINIMAL_SOURCE.replace("[[source]]", '[[source]]\nrename = { first = "a/b" }'),
+            "'a/b' must be lowercase",
+        ),
+        (
+            MINIMAL_SOURCE.replace("[[source]]", '[[source]]\nprefix = "../"'),
+            "'../first' must be lowercase",
+        ),
+        ('local = ["../x"]\n', "'../x' must be lowercase"),
+    ],
+)
+def test_rejects_skill_names_unsafe_as_directories(
+    tmp_path: Path, content: str, match: str
+) -> None:
+    with pytest.raises(ValueError, match=match):
+        load_manifest(write_manifest(tmp_path, content))
+
+
 def test_rejects_two_sources_claiming_the_same_local_name(tmp_path: Path) -> None:
     content = MINIMAL_SOURCE + MINIMAL_SOURCE.replace("https://example.com/a", "https://other/b")
     with pytest.raises(ValueError, match="'first' is declared twice"):
