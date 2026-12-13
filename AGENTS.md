@@ -165,7 +165,8 @@ sets it upstream; every other pack ships everything model-invocable, and the
 overrides here are our own judgement about routers (`using-agent-skills`,
 `using-superpowers`, `find-skills` — their targets carry descriptions of their
 own) and about blast radius (`autonomous-plan-execution` runs a whole plan
-hands-off).
+hands-off; a full `cf-security-audit` starts tens of agent processes whose
+cost Claude Code does not show — see issue #68).
 
 This is structured data, so it does not belong in `skill-rewrites.toml` —
 that file is for prose. `name:` cannot be overridden; the fetcher owns it.
