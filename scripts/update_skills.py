@@ -61,6 +61,12 @@ AGENT_BROWSER_VERSION = "0.41.0"
 # How many example lines to print per renamed skill in the reference report.
 REPORT_SAMPLE = 3
 
+# Directories Claude Code itself writes into a skills directory it reads
+# from. They are not skills, so they are never reported as undeclared and
+# never pruned — `--prune` would otherwise delete Claude Code's state.
+# Also listed in `.gitignore`.
+CLAUDE_CODE_DIRS = frozenset({".trash", "synced"})
+
 
 def skill_dir(local_name: str, *, enabled: bool) -> Path:
     """Return where a skill belongs: `skills/<name>` if enabled, else `disabled/<name>`.
@@ -283,7 +289,11 @@ def _candidate_skill_dirs(root: Path) -> list[Path]:
     """List directories directly under `root` that could each be one skill."""
     if not root.is_dir():
         return []
-    return [p for p in root.iterdir() if p.is_dir() and not p.is_symlink()]
+    return [
+        p
+        for p in root.iterdir()
+        if p.is_dir() and not p.is_symlink() and p.name not in CLAUDE_CODE_DIRS
+    ]
 
 
 def undeclared_skills(manifest: Manifest) -> list[Path]:

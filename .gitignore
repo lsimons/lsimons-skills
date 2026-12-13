@@ -63,6 +63,10 @@ ehthumbs.db
 # configuration for this repo. Only per-user and scratch state is ignored.
 .claude/settings.local.json
 .claude/worktrees
+# Claude Code writes these into a skills directory it reads from. Anchored,
+# like the build artifacts above.
+/skills/.trash/
+/skills/synced/
 
 # Proprietary Schuberg Philis content — never vendorable, see README "Not vendored"
 skills/sbp-brandbook/

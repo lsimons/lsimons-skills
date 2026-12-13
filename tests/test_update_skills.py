@@ -486,6 +486,18 @@ def setup_skills_and_disabled_dirs(
     return skills_dir, disabled_dir
 
 
+def test_undeclared_skills_ignores_claude_code_directories(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Claude Code writes `.trash/` and `synced/` into skills/; pruning them loses its state."""
+    skills_dir, disabled_dir = setup_skills_and_disabled_dirs(monkeypatch, tmp_path)
+    for name in (".trash", "synced", "leftover"):
+        (skills_dir / name).mkdir(parents=True)
+    disabled_dir.mkdir()
+
+    assert [p.name for p in update_skills.undeclared_skills(make_manifest())] == ["leftover"]
+
+
 def test_undeclared_skills_checks_both_skills_and_disabled(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
