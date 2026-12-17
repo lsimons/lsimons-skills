@@ -1,6 +1,6 @@
 ---
 name: ao-spec-driven-development
-description: Creates specs before coding. Use when starting a new project, feature, or significant change and no specification exists yet. Use when drafting a PRD or requirements document with objectives and scope, or when requirements are unclear, ambiguous, or only exist as a vague idea. Use when a single requirement spans several independently testable capabilities and needs decomposing into a capability map of modules before specifying.
+description: Creates specs before coding. Use when starting a new project, feature, or significant change and no specification exists yet. Use when drafting a PRD or requirements document with objectives and scope, or when requirements are unclear, ambiguous, or only exist as a vague idea. Use when a single requirement spans several independently testable capabilities and needs decomposing into a capability map of modules before specifying. Use when evolving a shipped spec — scoping a V1, deferring ideas to a V2 backlog, or writing a follow-up spec for a change to an existing feature.
 ---
 
 # Spec-Driven Development
@@ -124,7 +124,7 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 **Spec template:**
 
 ```markdown
-# Spec: [Project/Feature Name]
+# Spec: [Project/Feature Name] — V[N]
 
 ## Objective
 [What we're building and why. User stories or acceptance criteria.]
@@ -151,6 +151,9 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 
 ## Success Criteria
 [How we'll know this is done — specific, testable conditions]
+
+## Out of Scope (Deferred)
+[Ideas explicitly excluded from this version — the V2 backlog. One line each: what, and why it's deferred.]
 
 ## Open Questions
 [Anything unresolved that needs human input]
@@ -233,6 +236,45 @@ The spec is a living document, not a one-time artifact:
 
 **Prefer one-way references: specs cite code, code doesn't have to cite specs back.** A spec describing behavior can and should point at the file or module it governs — that link stays useful as long as the spec exists. The reverse is weaker: a spec number can be renumbered, superseded, or split, so a comment like `// see S07` in source can go stale or point at nothing. When a piece of code needs the *why*, prefer inlining the one sentence that matters over a link the reader may not be able to follow. This is a default, not a ban — citing a spec from a docstring or error message is fine when the context genuinely can't be restated briefly (e.g. a subtle constraint that traces to one specific accepted decision); just don't make it the primary way the codebase explains itself.
 
+## Spec Evolution: V1 Scoping and Follow-Up Changes
+
+A spec describes one version of the work. New ideas and post-ship changes don't expand it — they queue behind it.
+
+### Scope each version explicitly
+
+Label the spec with the version it describes, in the title (`# Spec: Invoice Pipeline — V1`). When a shipped delta is folded back in, bump the version — the label always states which version of the system the spec describes, and makes "that's a V2 idea" an objective call rather than a judgment made mid-build.
+
+During Specify, ideas that won't make this version go under **Out of Scope (Deferred)** — captured, not lost. This makes the V1 boundary enforceable: during implementation, anything not in the spec's requirements is out, even if it's written in the same file under Deferred. When an idea arrives mid-build, park it in the Deferred list and keep going; re-scoping happens between versions, not during one.
+
+### Follow-up changes get a delta spec
+
+Once a spec has shipped, a new requirement — swapping the storage engine, replacing a manual step with OCR, promoting a deferred V2 item — gets its own small spec rather than a hand-edit of the shipped one. A delta spec covers only what changes:
+
+```markdown
+# Spec Delta: [Change Name]
+
+Status: proposed
+
+## Objective
+[The change and why. Which deferred item or new requirement this implements.]
+
+## Current Behavior
+[What exists today — link the relevant section of the original spec.]
+
+## New Behavior
+[What will be true after the change.]
+
+## Success Criteria
+[Specific, testable conditions — including what must NOT change.]
+
+## Boundaries
+[Only deltas from the original spec's boundaries; everything else inherits.]
+```
+
+Save it alongside the original (e.g. `SPEC-postgres-migration.md` next to `SPEC.md`; in a numbered `docs/spec/` corpus, as its own `SNN-<slug>.md` entry with an index row) and run it through the same gated workflow: human review, then plan, tasks, implement. Downstream skills know this convention — `ao-autonomous-plan-execution` accepts a root-level `SPEC-<change>.md` as the spec for a follow-up change and treats it as a planning artifact in its clean-baseline check. Keep one change per delta spec — that keeps each plan/build cycle small and reviewable.
+
+After the change ships, fold the outcome into the original spec (per Keeping the Spec Alive) so it stays the source of truth for what exists, and mark the delta implemented by changing its `Status:` line to `Status: implemented`. The original spec always describes the current system; delta specs describe transitions.
+
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -242,6 +284,8 @@ The spec is a living document, not a one-time artifact:
 | "The spec will slow us down" | A 15-minute spec prevents hours of rework. Waterfall in 15 minutes beats debugging in 15 hours. |
 | "Requirements will change anyway" | That's why the spec is a living document. An outdated spec is still better than no spec. |
 | "The user knows what they want" | Even clear requests have implicit assumptions. The spec surfaces those assumptions. |
+| "This idea is good, I'll fold it into the current spec" | Mid-build scope growth is how V1 slips. Park it under Out of Scope (Deferred) — captured without expanding the current cycle. |
+| "The feature already has a spec, I'll just edit it for the change" | A shipped spec describes what exists. A delta spec keeps the change reviewable on its own; the original gets updated after the change ships, not before. |
 | "It's one big feature; splitting it is overhead" | If acceptance criteria cluster into independently testable groups, a monolithic spec forces every downstream task to reason over the whole contract. A ten-line capability map is the cheap alternative. |
 | "I'll decompose during planning" | Planning slices tasks within a spec. By then the oversized artifact already exists — module boundaries and dependency direction must be decided before the spec is written, not after. |
 
@@ -252,6 +296,8 @@ The spec is a living document, not a one-time artifact:
 - Implementing features not mentioned in any spec or task list
 - Making architectural decisions without documenting them
 - Skipping the spec because "it's obvious what to build"
+- V1 requirements growing mid-implementation as new ideas get written straight into the spec
+- Changing a shipped feature with no spec for the change because "the feature already has one"
 - Writing the spec and starting the plan or code in the same turn
 - One spec whose requirements span several independently testable capabilities
 - Module boundaries or build order decided implicitly during implementation because no capability map was approved up front
@@ -260,12 +306,14 @@ The spec is a living document, not a one-time artifact:
 
 Before proceeding to implementation, confirm:
 
-- [ ] The spec covers all six core areas
+- [ ] The spec covers all six core areas (a full spec; a delta spec covers only the areas the change affects — at minimum objective, success criteria, and boundary deltas — and inherits the rest from the original)
 - [ ] The human has reviewed and approved the spec
 - [ ] The turn ended after saving the spec; approval came in a later turn
 - [ ] Success criteria are specific and testable
 - [ ] Boundaries (Always/Ask First/Never) are defined
 - [ ] The spec is saved to a file in the repository
 - [ ] If using the numbered corpus, the index table has a row for this spec with a matching Status string, and any new cross-references are relative links, not bare numbers
+- [ ] Ideas cut from this version are captured under Out of Scope (Deferred), not silently dropped or silently included
+- [ ] If this is a change to a shipped spec, it is a delta spec referencing the original, not a rewrite of it
 - [ ] If the request bundles several independently testable capabilities, a capability map (module ids, dependency direction, build order) was approved before any module spec was written
 - [ ] Every module spec traces to a module id in the approved map
