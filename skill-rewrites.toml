@@ -20,6 +20,7 @@
 
 ["ao-autonomous-plan-execution"]
 "SKILL.md" = [
+  ["the spec-driven-development skill's", "the ao-spec-driven-development skill's"],
   ["use incremental-implementation and test-driven-development directly", "use ao-incremental-implementation and ao-test-driven-development directly"],
   ["`debugging-and-error-recovery`", "`ao-debugging-and-error-recovery`"],
   ["`planning-and-task-breakdown`", "`ao-planning-and-task-breakdown`"],
@@ -100,7 +101,8 @@
 "SKILL.md" = [
   ["`spec-driven-development`", "`ao-spec-driven-development`"],
   ["`interview-me`", "`ao-interview-me`"],
-  ["/idea-refine/", "/ao-idea-refine/"],
+  ["skills/idea-refine ", "skills/ao-idea-refine "],
+  ["skills/idea-refine)", "skills/ao-idea-refine)"],
 ]
 
 ["ao-incremental-implementation"]
@@ -343,13 +345,12 @@
 
 ["mp-improve-codebase-architecture"]
 "HTML-REPORT.md" = [
-  ["`/codebase-design`", "`/mp-codebase-design`"],
+  ["`codebase-design`", "`mp-codebase-design`"],
 ]
 "SKILL.md" = [
+  ["for \"grilling\" and \"domain-modeling\"", "for \"mp-grilling\" and \"mp-domain-modeling\""],
   ["with \"codebase-design\"", "with \"mp-codebase-design\""],
-  ["with \"domain-modeling\"", "with \"mp-domain-modeling\""],
-  ["with \"grilling\"", "with \"mp-grilling\""],
-  ["`/codebase-design`", "`/mp-codebase-design`"],
+  ["`codebase-design`", "`mp-codebase-design`"],
   ["/domain-modeling/", "/mp-domain-modeling/"],
   ["`domain-modeling`", "`mp-domain-modeling`"],
 ]
@@ -366,6 +367,7 @@
 
 ["mp-setup-matt-pocock-skills"]
 "SKILL.md" = [
+  ["the `pr` skill", "the `mp-pr` skill"],
   ["`domain-modeling`", "`mp-domain-modeling`"],
   ["`to-tickets`", "`mp-to-tickets`"],
   ["`to-spec`", "`mp-to-spec`"],
@@ -450,7 +452,6 @@
   ["superpowers:using-git-worktrees", "s-using-git-worktrees"],
   ["superpowers:writing-plans", "s-writing-plans"],
   ["Code wrong? systematic-debugging", "Code wrong? s-systematic-debugging"],
-  ["the executing-plans skill", "the s-executing-plans skill"],
 ]
 
 ["s-finishing-a-development-branch"]
@@ -458,14 +459,46 @@
   ["the finishing-a-development-branch skill", "the s-finishing-a-development-branch skill"],
 ]
 
+["s-requesting-code-review"]
+"SKILL.md" = [
+  ["superpowers:subagent-driven-development", "s-subagent-driven-development"],
+  ["superpowers:executing-plans", "s-executing-plans"],
+]
+
 ["s-subagent-driven-development"]
 "SKILL.md" = [
   ["superpowers:finishing-a-development-branch", "s-finishing-a-development-branch"],
-  ["finishing-a-development-branch presents", "s-finishing-a-development-branch presents"],
-  ["superpowers:requesting-code-review", "s-requesting-code-review"],
   ["superpowers:using-git-worktrees", "s-using-git-worktrees"],
   ["\"subagent-driven-development\"", "\"s-subagent-driven-development\""],
   ["\"executing-plans\"", "\"s-executing-plans\""],
+]
+"references/batching.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
+]
+"references/branch-guard.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
+  ["superpowers:using-git-worktrees", "s-using-git-worktrees"],
+]
+"references/cannot-verify.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
+]
+"references/final-review.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
+  ["superpowers:finishing-a-development-branch", "s-finishing-a-development-branch"],
+  ["finishing-a-development-branch presents", "s-finishing-a-development-branch presents"],
+  ["superpowers:requesting-code-review", "s-requesting-code-review"],
+]
+"references/fix-loop.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
+]
+"references/handling-reports.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
+]
+"references/preflight.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
+]
+"references/resuming.md" = [
+  ["Part of superpowers:subagent-driven-development", "Part of s-subagent-driven-development"],
 ]
 
 ["s-systematic-debugging"]
@@ -512,12 +545,22 @@
 ["s-writing-skills"]
 "SKILL.md" = [
   ["superpowers:test-driven-development", "s-test-driven-development"],
-  ["superpowers:systematic-debugging", "s-systematic-debugging"],
-  ["/test-driven-development/", "/s-test-driven-development/"],
 ]
-"testing-skills-with-subagents.md" = [
+"references/bulletproofing.md" = [
+  ["Part of superpowers:writing-skills", "Part of s-writing-skills"],
+]
+"references/discovery.md" = [
+  ["Part of superpowers:writing-skills", "Part of s-writing-skills"],
   ["superpowers:test-driven-development", "s-test-driven-development"],
-  ["(in writing-skills directory)", "(in s-writing-skills directory)"],
+  ["superpowers:systematic-debugging", "s-systematic-debugging"],
+  ["/test-driven-development", "/s-test-driven-development"],
+]
+"references/flowcharts.md" = [
+  ["Part of superpowers:writing-skills", "Part of s-writing-skills"],
+  ["in the writing-skills directory", "in the s-writing-skills directory"],
+]
+"references/testing-skills-with-subagents.md" = [
+  ["superpowers:test-driven-development", "s-test-driven-development"],
 ]
 
 ["sbp-mcaf-module"]

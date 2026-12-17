@@ -35,7 +35,8 @@ Task arrives
     ├── Reviewing code? ───────────────→ ao-code-review-and-quality
     │   ├── Too complex? ─────────────→ ao-code-simplification
     │   ├── Security concerns? ───────→ ao-security-and-hardening
-    │   └── Performance concerns? ────→ ao-performance-optimization
+    │   ├── Performance concerns? ────→ ao-performance-optimization
+    │   └── Accessibility concerns? ──→ accessibility-engineering
     ├── Committing/branching? ─────────→ ao-git-workflow-and-versioning
     ├── CI/CD pipeline work? ──────────→ ao-ci-cd-and-automation
     ├── Deprecating/migrating? ────────→ ao-deprecation-and-migration
@@ -216,6 +217,7 @@ Not every task needs every skill. A bug fix might only need: `ao-debugging-and-e
 | Review | ao-code-simplification | Preserve behavior while reducing unnecessary complexity |
 | Review | ao-security-and-hardening | OWASP prevention, input validation, least privilege |
 | Review | ao-performance-optimization | Measure first, optimize only what matters |
+| Review | accessibility-engineering | Audit an existing interface for WCAG 2.2 AA and remediate the violations found |
 | Ship | ao-git-workflow-and-versioning | Atomic commits, clean history |
 | Ship | ao-ci-cd-and-automation | Automated quality gates on every change |
 | Ship | ao-deprecation-and-migration | Remove old systems and migrate users safely |

@@ -1,6 +1,6 @@
 ---
 name: ao-performance-optimization
-description: Optimizes application performance across frontend, backend, queries, and databases. Use when performance requirements exist, when you suspect performance regressions, when Core Web Vitals or load times need improvement, when N+1 query patterns need fixing, or when profiling reveals bottlenecks.
+description: Optimizes application performance across frontend, backend, queries, and databases. Use when performance requirements exist, when you suspect performance regressions, when Core Web Vitals or load times need improvement, when N+1 query patterns need fixing, or when profiling reveals bottlenecks. Use when asked why code is slow or how to make it fast, even when the code is pasted inline and the fix looks obvious.
 ---
 
 # Performance Optimization
@@ -75,7 +75,7 @@ console.timeEnd('db-query');
 When the task is a standalone performance audit of a web application (not utility libraries, CLIs, or server-only code with no browser-facing output), first determine what data is actually available — don't guess at scores you can't back up.
 
 **Deep mode** — use when any of these is available:
-- A Lighthouse JSON report (e.g. `npx lighthouse <url> --output json --output-path ./report.json`, or `npx -p chrome-devtools-mcp chrome-devtools lighthouse_audit --output-format=json`)
+- A Lighthouse JSON report (e.g. `npx lighthouse <url> --output json --output-path ./report.json`, or `npx -p chrome-devtools-mcp chrome-devtools navigate_page 1 --url <url> && npx -p chrome-devtools-mcp chrome-devtools lighthouse_audit 1 --output-format=json`)
 - A PageSpeed Insights JSON response (includes Lighthouse + CrUX)
 - A CrUX API response (requires `CRUX_API_KEY` or `GOOGLE_API_KEY`)
 - A DevTools performance trace
@@ -221,8 +221,8 @@ Lighthouse Performance score: ≥ 90
 # Bundle size check
 npx bundlesize --config bundlesize.config.json
 
-# Lighthouse CI
-npx lhci autorun
+# Lighthouse CI. The CLI package is @lhci/cli; unscoped `lhci` on npm is not it.
+npx --package=@lhci/cli lhci autorun
 ```
 
 ## See Also
